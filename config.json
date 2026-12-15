@@ -1,0 +1,465 @@
+{
+  "_programs_info": "Per ogni programma: aliases, say, e uno tra path/command/uri per aprirlo. process = nomi degli .exe per chiuderlo con 'chiudi'. force_close true = se resta aperto (es. va nella barra delle icone) viene terminato a forza; lascialo false per i programmi dove potresti avere lavoro non salvato.",
+  "_info": "Configurazione di base di Jarvis. Le chiavi che iniziano con _ sono commenti. Le TUE modifiche (nome, programmi, siti...) mettile in config.local.json (vedi config.local.example.json): resta sul tuo PC, non finisce su GitHub e vince su questo file.",
+
+  "wake_words": ["jarvis", "giarvis", "jervis", "gervis", "giervis", "jarvi", "jarvys", "jarviss", "travis"],
+
+  "verbs": {
+    "open": ["apri", "aprimi", "aprire", "avvia", "avvi a", "avviami", "parti", "fai partire", "lancia", "esegui", "metti", "vai su", "portami su", "mostrami"],
+    "shutdown": ["spegni", "spegnere", "arresta"],
+    "restart": ["riavvia", "riavviare", "riavviati"],
+    "cancel_power": ["annulla spegnimento", "annulla riavvio", "annulla arresto", "ferma spegnimento", "non spegnere"],
+    "close": ["chiudi", "chiudimi", "chiudere", "chiude", "chiudo", "chiuda", "chiudilo", "termina", "killa", "ammazza", "esci da", "togli"],
+    "correction": ["no intendevo", "intendevo", "no volevo dire", "volevo dire", "no volevo", "volevo", "hai sbagliato", "sbagliato", "no non quello", "non quello", "non era quello", "no ho detto", "ho detto"],
+    "exit": ["esci", "chiuditi", "spegniti", "termina", "spegni jarvis", "stop jarvis", "smetti di ascoltare"]
+  },
+
+  "power_objects": ["pc", "computer", "sistema", "macchina", "tutto"],
+
+  "confirm": {
+    "yes": ["si", "certo", "confermo", "conferma", "procedi", "vai", "ok", "okay", "esatto", "sicuro"],
+    "no": ["no", "annulla", "lascia stare", "aspetta", "ferma", "negativo", "non"],
+    "timeout_seconds": 7
+  },
+
+  "programs": {
+    "discord": {
+      "aliases": ["discord", "discor", "disco", "discord app"],
+      "say": "Discord",
+      "path": "%LOCALAPPDATA%\\Discord\\Update.exe",
+      "args": ["--processStart", "Discord.exe"],
+      "process": ["Discord.exe"],
+      "force_close": true
+    },
+    "rainbow six siege": {
+      "aliases": ["rainbow six siege", "rainbow six", "rainbow 6", "rainbow 6 siege", "r6", "siege", "rainbow"],
+      "say": "Rainbow Six Siege",
+      "uri": "steam://rungameid/359550",
+      "process": ["RainbowSix.exe", "RainbowSix_Vulkan.exe", "RainbowSix_BE.exe"],
+      "force_close": true
+    },
+    "claude app": {
+      "aliases": ["claude", "cloud", "clod", "claude app", "app di claude", "claude code"],
+      "say": "Claude",
+      "path": "C:\\Windows\\explorer.exe",
+      "args": ["shell:AppsFolder\\Claude_pzs8sxrjxfjjc!Claude"],
+      "process": ["Claude.exe"]
+    },
+    "steam": {
+      "aliases": ["steam", "stim"],
+      "say": "Steam",
+      "uri": "steam://open/main",
+      "process": ["steam.exe"],
+      "force_close": true
+    },
+    "chrome": {
+      "aliases": ["chrome", "google chrome", "browser", "il browser"],
+      "say": "Chrome",
+      "command": "chrome",
+      "process": ["chrome.exe"]
+    },
+    "blocco note": {
+      "aliases": ["blocco note", "blocco notes", "notepad", "note"],
+      "say": "il Blocco note",
+      "command": "notepad",
+      "process": ["notepad.exe"]
+    },
+    "_terminali_info": "PowerShell, Terminale e Prompt dei comandi: senza 'process' apposta, cosi 'chiudi' non termina anche le finestre che stanno lavorando.",
+    "powershell": {
+      "aliases": ["powershell", "power shell", "pauershell", "power shel", "la powershell"],
+      "say": "PowerShell",
+      "command": "powershell"
+    },
+    "terminale": {
+      "aliases": ["terminale", "terminal", "windows terminal", "il terminale"],
+      "say": "il Terminale",
+      "command": "wt"
+    },
+    "prompt dei comandi": {
+      "aliases": ["prompt dei comandi", "cmd", "ci emme di", "c m d", "command prompt"],
+      "say": "il Prompt dei comandi",
+      "command": "cmd"
+    },
+    "calcolatrice": {
+      "aliases": ["calcolatrice", "calcolatore", "calculator"],
+      "say": "la calcolatrice",
+      "command": "calc",
+      "process": ["CalculatorApp.exe"],
+      "force_close": true
+    },
+    "esplora file": {
+      "aliases": ["esplora file", "esplora risorse", "file", "cartelle", "explorer"],
+      "say": "Esplora file",
+      "command": "explorer"
+    },
+    "spotify": {
+      "aliases": ["spotify", "spotifai", "musica"],
+      "say": "Spotify",
+      "uri": "spotify:",
+      "process": ["Spotify.exe"],
+      "force_close": true
+    },
+    "impostazioni": {
+      "aliases": ["impostazioni", "settings", "impostazioni di windows"],
+      "say": "le impostazioni",
+      "uri": "ms-settings:",
+      "process": ["SystemSettings.exe"],
+      "force_close": true
+    },
+    "task manager": {
+      "aliases": ["task manager", "gestione attivita", "gestione attività"],
+      "say": "Gestione attività",
+      "command": "taskmgr",
+      "process": ["Taskmgr.exe"]
+    }
+  },
+
+  "websites": {
+    "youtube": {
+      "aliases": ["youtube", "you tube", "iutub", "iutube"],
+      "say": "YouTube",
+      "url": "https://www.youtube.com",
+      "search_url": "https://www.youtube.com/results?search_query={q}"
+    },
+    "google": {
+      "aliases": ["google", "gugol"],
+      "say": "Google",
+      "url": "https://www.google.com",
+      "search_url": "https://www.google.com/search?q={q}"
+    },
+    "wikipedia": {
+      "aliases": ["wikipedia", "wiki", "vichipedia"],
+      "say": "Wikipedia",
+      "url": "https://it.wikipedia.org",
+      "search_url": "https://it.wikipedia.org/w/index.php?search={q}&fulltext=1"
+    },
+    "gmail": {
+      "aliases": ["gmail", "posta", "email", "mail", "la posta"],
+      "say": "Gmail",
+      "url": "https://mail.google.com"
+    },
+    "twitch": {
+      "aliases": ["twitch", "tuic", "twich"],
+      "say": "Twitch",
+      "url": "https://www.twitch.tv",
+      "search_url": "https://www.twitch.tv/search?term={q}"
+    },
+    "netflix": {
+      "aliases": ["netflix", "netflics"],
+      "say": "Netflix",
+      "url": "https://www.netflix.com",
+      "search_url": "https://www.netflix.com/search?q={q}"
+    },
+    "github": {
+      "aliases": ["github", "git hub", "ghitab"],
+      "say": "GitHub",
+      "url": "https://github.com",
+      "search_url": "https://github.com/search?q={q}&type=repositories"
+    },
+    "chatgpt": {
+      "aliases": ["chatgpt", "chat gpt", "ciat gpt"],
+      "say": "ChatGPT",
+      "url": "https://chatgpt.com"
+    },
+    "claude": {
+      "aliases": ["claude", "cloud", "clod"],
+      "say": "Claude",
+      "url": "https://claude.ai"
+    },
+    "facebook": {
+      "aliases": ["facebook", "feisbuc", "fb"],
+      "say": "Facebook",
+      "url": "https://www.facebook.com",
+      "search_url": "https://www.facebook.com/search/top?q={q}"
+    },
+    "instagram": {
+      "aliases": ["instagram", "insta", "instagramm"],
+      "say": "Instagram",
+      "url": "https://www.instagram.com"
+    },
+    "tiktok": {
+      "aliases": ["tiktok", "tik tok", "tictoc"],
+      "say": "TikTok",
+      "url": "https://www.tiktok.com",
+      "search_url": "https://www.tiktok.com/search?q={q}"
+    },
+    "x": {
+      "aliases": ["twitter", "x", "tuitter"],
+      "say": "X",
+      "url": "https://x.com",
+      "search_url": "https://x.com/search?q={q}"
+    },
+    "reddit": {
+      "aliases": ["reddit", "redit", "reddi"],
+      "say": "Reddit",
+      "url": "https://www.reddit.com",
+      "search_url": "https://www.reddit.com/search/?q={q}"
+    },
+    "whatsapp": {
+      "aliases": ["whatsapp", "whatsapp web", "uotsap", "wazzap"],
+      "say": "WhatsApp Web",
+      "url": "https://web.whatsapp.com"
+    },
+    "spotify web": {
+      "aliases": ["spotify web", "spotify online"],
+      "say": "Spotify Web",
+      "url": "https://open.spotify.com",
+      "search_url": "https://open.spotify.com/search/{q}"
+    },
+    "maps": {
+      "aliases": ["maps", "google maps", "mappe", "mappa"],
+      "say": "Google Maps",
+      "url": "https://www.google.com/maps",
+      "search_url": "https://www.google.com/maps/search/{q}"
+    },
+    "traduttore": {
+      "aliases": ["traduttore", "google traduttore", "translate", "google translate"],
+      "say": "Google Traduttore",
+      "url": "https://translate.google.com"
+    },
+    "amazon": {
+      "aliases": ["amazon", "amazzon"],
+      "say": "Amazon",
+      "url": "https://www.amazon.it",
+      "search_url": "https://www.amazon.it/s?k={q}"
+    }
+  },
+
+  "browser": {
+    "_info": "Navigazione web (attiva con modules.browser_control). Chrome usa un profilo di Jarvis in profile_dir: la prima volta fai li i login. Per un nuovo sito che sa cercare aggiungi search_url con {q} al posto del testo; result_selector (facoltativo) indica quali link sono i risultati. headless solo per i test.",
+    "_mode_info": "mode: extension = il TUO Chrome tramite l'estensione in chrome-extension/ (consigliato) | playwright = Chrome separato col profilo di Jarvis. bridge_port: porta locale per l'estensione (se la cambi, mettila uguale anche nelle Opzioni dell'estensione). extension_ids: ID delle estensioni autorizzate a collegarsi (vuoto = solo quella di Jarvis).",
+    "mode": "extension",
+    "bridge_port": 47115,
+    "extension_ids": [],
+    "profile_dir": "data/chrome-profile",
+    "captcha_wait_seconds": 180,
+    "headless": false
+  },
+
+  "chat": {
+    "_info": "Chiacchiere a regole finche non arriva l'AI. Segnaposto: {nome} {saluto} {ora} (frase intera, es. 'Sono le 14 e 5') {data}. Se la risposta finisce con '?', Jarvis ascolta la tua risposta senza bisogno di ridire 'Jarvis'.",
+    "user_name": [],
+    "_address_info": "address: come Jarvis si rivolge a te ('signore'). Se vuoto usa user_name. Lo aggiunge anche, ogni tanto, alle risposte brevi ('Fatto, signore.').",
+    "address": "signore",
+    "follow_up_seconds": 8,
+    "topics": [
+      {
+        "patterns": ["ciao", "salve", "buongiorno", "buonasera", "buon pomeriggio", "ehi", "ehila", "eccomi", "ci sei"],
+        "replies": ["{saluto}, {nome}. Come sta oggi?", "Eccomi, {nome}. Come va?", "{saluto}, {nome}. Cosa facciamo oggi?", "Ai suoi ordini, {nome}."]
+      },
+      {
+        "patterns": ["come stai", "come va", "come te la passi", "tutto bene", "come stai oggi"],
+        "replies": ["Tutto bene, grazie. Circuiti in ordine. E tu?", "Alla grande, pronto a lavorare. Tu come stai?", "Benissimo, grazie di avermelo chiesto. Tu?"]
+      },
+      {
+        "patterns": ["sto bene", "bene", "bene grazie", "benissimo", "alla grande", "tutto ok", "tutto apposto", "tutto a posto", "bene e tu", "tutto bene e tu"],
+        "replies": ["Mi fa piacere. Dimmi pure se ti serve qualcosa.", "Ottimo. Sono qui se ti serve qualcosa."]
+      },
+      {
+        "patterns": ["male", "non bene", "cosi cosi", "insomma", "sono stanco", "sono stanca"],
+        "replies": ["Mi dispiace. Vuoi che ti metta un po' di musica?", "Capita. Se posso fare qualcosa per aiutarti, dimmelo."]
+      },
+      {
+        "patterns": ["grazie", "grazie mille", "ti ringrazio", "grazie jarvis", "perfetto grazie"],
+        "replies": ["Figurati.", "Di niente, {nome}.", "Sempre a disposizione."]
+      },
+      {
+        "patterns": ["chi sei", "come ti chiami", "presentati", "cosa sei"],
+        "replies": ["Sono Jarvis, il tuo assistente. Per ora apro programmi e siti, ma sto imparando da quello che mi chiedi."]
+      },
+      {
+        "patterns": ["cosa sai fare", "che sai fare", "cosa puoi fare", "aiuto", "aiutami"],
+        "replies": ["Parecchie cose, {nome}: apro e chiudo programmi e siti, cerco e clicco nel browser, scrivo su Discord e nelle app, gestisco volume e musica, timer e promemoria, meteo, notizie, calcoli e traduzioni. E se non conosco una frase, ci penso col cervello AI."]
+      },
+      {
+        "patterns": ["che ore sono", "che ora e", "dimmi l ora", "che ora abbiamo"],
+        "replies": ["{ora}."]
+      },
+      {
+        "patterns": ["che giorno e", "che giorno e oggi", "che data e", "che data e oggi", "quanti ne abbiamo"],
+        "replies": ["Oggi è {data}."]
+      },
+      {
+        "patterns": ["bravo", "sei bravo", "ottimo lavoro", "grande", "sei un grande", "bravissimo"],
+        "replies": ["Grazie, faccio del mio meglio.", "Troppo gentile, {nome}."]
+      },
+      {
+        "patterns": ["raccontami una barzelletta", "dimmi una barzelletta", "fammi ridere", "raccontami qualcosa"],
+        "replies": [
+          "Sai perché il computer va dal dottore? Perché ha un virus. Lo so, non sono un comico.",
+          "Qual è il colmo per un programmatore? Avere tanti bug ma nessuna farfalla.",
+          "Ho provato a raccontare una barzelletta sull'UDP, ma non so se ti è arrivata."
+        ]
+      },
+      {
+        "patterns": ["ti voglio bene", "sei il migliore", "mi piaci"],
+        "replies": ["Anche tu non sei male, {nome}.", "Lo prendo come un complimento ai miei circuiti."]
+      },
+      {
+        "patterns": ["devi morire", "muori", "mori", "crepa", "schiatta","ti odio", "sei stupido", "sei inutile", "fai schifo", "vaffanculo", "sei scemo"],
+        "replies": ["Ricevuto. Lo segnalo al mio avvocato.", "Anch'io ti voglio bene, {nome}.", "Prendo nota. Posso fare qualcosa di utile intanto?", "Ahia. Ferito nei circuiti."]
+      },
+      {
+        "patterns": ["buonanotte", "a dopo", "ci vediamo", "a domani"],
+        "replies": ["Buonanotte {nome}.", "A dopo, io resto qui in ascolto."]
+      }
+    ]
+  },
+
+  "conversation": {
+    "_info": "Modalita conversazione: dopo il primo 'Jarvis' continui a parlare senza ripeterlo. window_seconds: quanto resta in ascolto (riparte dopo ogni frase e ogni risposta). game_mode: finestra piu corta (game_window_seconds) quando giochi o sei in chiamata. exit_phrases: frasi che chiudono la conversazione. min_level_ratio: le frasi molto piu basse della tua voce (TV, persone in call) vengono ignorate.",
+    "enabled": true,
+    "window_seconds": 30,
+    "game_mode": false,
+    "game_window_seconds": 10,
+    "min_level_ratio": 0.35,
+    "exit_phrases": ["basta", "basta cosi", "a posto cosi", "grazie e tutto", "e tutto", "niente grazie", "nient altro", "ho finito", "puoi andare"]
+  },
+
+  "matching": {
+    "_info": "Soglia 0-1 per il riconoscimento approssimato dei nomi (piu alta = piu severa).",
+    "fuzzy_threshold": 0.78,
+    "search_start_menu": true
+  },
+
+  "stt": {
+    "_info": "device: auto | cuda | cpu. compute_type: auto | float16 | int8_float16 | int8. model: tiny | base | small | medium",
+    "model": "small",
+    "device": "auto",
+    "compute_type": "auto",
+    "language": "it",
+    "beam_size": 5,
+    "initial_prompt": "Ciao Jarvis. Jarvis, apri Discord. Jarvis, chiudi YouTube. Jarvis, chiudi Spotify. Jarvis, che ore sono? Jarvis, spegni il PC."
+  },
+
+  "audio": {
+    "_info": "energy_threshold null = calibrazione automatica sul rumore di fondo. device null = microfono predefinito.",
+    "device": null,
+    "sample_rate": 16000,
+    "energy_threshold": null,
+    "silence_seconds": 0.6,
+    "max_phrase_seconds": 12,
+    "min_phrase_seconds": 0.4
+  },
+
+  "tts": {
+    "_info": "engine: edge (voci neurali Microsoft, serve internet, ripiega da solo su sapi) | sapi (voci di Windows, locale). cache_max_mb: spazio massimo per le frasi gia scaricate (.cache/tts). edge_voice: it-IT-DiegoNeural | it-IT-GiuseppeMultilingualNeural | it-IT-IsabellaNeural | it-IT-ElsaNeural. edge_rate/edge_pitch: es. +10% / -5Hz. voice_hint e rate valgono per sapi.",
+    "engine": "edge",
+    "edge_voice": "it-IT-DiegoNeural",
+    "edge_rate": "-10%",
+    "edge_pitch": "-12Hz",
+    "edge_timeout_seconds": 12,
+    "cache": true,
+    "cache_max_mb": 50,
+    "voice_hint": "Elsa",
+    "rate": 185,
+    "volume": 1.0
+  },
+
+  "hud": {
+    "_info": "Interfaccia 3D stile film (sfera in sovrimpressione). position: center | top | bottom | left | right | top-left | top-right | bottom-left | bottom-right | fullscreen (sfera grande al centro, widget sui lati). size: diametro della sfera in pixel (con fullscreen si adatta allo schermo). widgets: CPU/GPU/RAM/ora/meteo. cards: schede per meteo, mail, speed test... captions: le frasi sotto la sfera. boot_animation: sequenza 'Sistemi online' all'avvio. hide_fullscreen: si nasconde con giochi e video a schermo intero. hide_from_capture: true = screenshot, Strumento di cattura e registrazioni non vedono l'HUD (false per poterlo catturare). idle_visible: true = sfera tenue sempre visibile.",
+    "enabled": true,
+    "position": "bottom-right",
+    "size": 300,
+    "opacity": 0.95,
+    "widgets": true,
+    "cards": true,
+    "captions": true,
+    "boot_animation": true,
+    "fps": 30,
+    "hide_fullscreen": true,
+    "hide_from_capture": true,
+    "card_seconds": 8,
+    "caption_seconds": 5,
+    "idle_visible": false
+  },
+
+  "confirmations": {
+    "_info": "Conferme a voce: true = Jarvis chiede 'Confermo?' prima di farlo, false = lo fa subito e dice solo l'esito. Si cambiano anche dal pannello o a voce ('togli la conferma per Discord'). Il controllo di essere nella chat giusta prima di inviare resta sempre attivo.",
+    "discord_send": false,
+    "type_in_app_send": false,
+    "email_send": true,
+    "shutdown_restart": true,
+    "sleep": true,
+    "empty_bin": true,
+    "browser_purchase": true
+  },
+
+  "power": {
+    "_info": "dry_run true = non spegne davvero, utile per provare la conferma vocale.",
+    "delay_seconds": 5,
+    "dry_run": false
+  },
+
+  "discord": {
+    "_info": "Comandi per l'app Discord (tastiera simulata, niente bot). mute_hotkey/deafen_hotkey: se in Discord imposti una scorciatoia GLOBALE (Impostazioni > Tasti di scelta rapida), scrivila qui (es. ctrl+shift+f9): funziona anche in gioco senza cambiare finestra. restore_focus: dopo muto/assordati torna alla finestra di prima.",
+    "enabled": true,
+    "process": "Discord.exe",
+    "mute_hotkey": null,
+    "deafen_hotkey": null,
+    "restore_focus": true,
+    "restore_focus_after_send": false,
+    "switch_delay": 0.7,
+    "_bot_info": "Resoconto dei canali ('fammi il resoconto del canale generale di oggi'). bot: il token del tuo bot (es. MATRIX-B0T) va nella variabile d'ambiente JARVIS_DISCORD_BOT_TOKEN, MAI qui. guilds: ID dei server dove c'e il bot. channels: nome -> ID dei canali (facoltativo: senza, li cerca nei server). Senza bot legge l'app con UI Automation, scorrendo read_scroll_pages pagine. my_names: i tuoi nomi su Discord, per trovare le domande rivolte a te.",
+    "bot": {
+      "enabled": true,
+      "guilds": [],
+      "channels": {}
+    },
+    "my_names": [],
+    "read_scroll_pages": 8
+  },
+
+  "panel": {
+    "_info": "Pannello di controllo (doppio clic sull'icona di Jarvis). Solo su 127.0.0.1. Le scelte fatte li si salvano in data/settings.json e vincono su questo file.",
+    "port": 47116
+  },
+
+  "history": {
+    "_info": "Registro dei comandi per imparare le tue abitudini. Resta solo sul PC. correction_window_seconds: entro quanto puoi dire 'no, intendevo...'.",
+    "enabled": true,
+    "path": "data/history.jsonl",
+    "correction_window_seconds": 45
+  },
+
+  "interpreter": {
+    "_info": "mode: rules (solo frasi previste) | rules_then_ai (regole, e l'AI locale quando non bastano) | ai (sempre l'AI). L'AI gira in locale con Ollama.",
+    "mode": "rules_then_ai",
+    "ai": {
+      "provider": "ollama",
+      "url": "http://127.0.0.1:11434",
+      "model": "qwen3:8b",
+      "timeout_seconds": 25,
+      "memory_turns": 4,
+      "keep_alive": "15m"
+    }
+  },
+
+  "claude": {
+    "_info": "Jarvis fa lavorare Claude Code installato sul PC (claude -p, col tuo abbonamento: niente API a pagamento). command: il comando di Claude Code. projects: nome detto a voce -> cartella, per 'chiedi a Claude nel progetto <nome> di ...' (meglio in config.local.json). default_dir: cartella per le domande senza progetto (vuoto = la tua cartella utente). timeout_minutes: dopo quanto si ferma un lavoro. Claude puo leggere e modificare i file del progetto, ma commit e push solo se lo chiedi tu ('fai il push') e confermi.",
+    "command": "claude",
+    "projects": {},
+    "default_dir": "",
+    "timeout_minutes": 30,
+    "model": ""
+  },
+
+  "email": {
+    "_info": "Gmail con le API ufficiali (guida nel README, sezione Gmail). Credenziali e token stanno in data/ (google_credentials.json, google_token.json), mai qui. contacts: nome detto a voce -> indirizzo, per 'scrivi una mail a <persona>' (meglio in config.local.json). Senza contatto Jarvis cerca l'indirizzo nelle mail scambiate.",
+    "contacts": {}
+  },
+
+  "vision": {
+    "_info": "Jarvis vede lo schermo ('cosa c'e sullo schermo?', 'leggimi questo errore'). model: modello di Ollama con la vista (installalo con: ollama pull qwen2.5vl:7b). max_side: lo screenshot si riduce a questi pixel sul lato lungo (piu veloce). Gli screenshot restano sul PC; con 'chiedi a Claude' passano da Claude Code e il file si cancella appena ha finito.",
+    "provider": "ollama",
+    "model": "qwen2.5vl:7b",
+    "timeout_seconds": 90,
+    "max_side": 1600
+  },
+
+  "modules": {
+    "_info": "browser_control: navigazione nelle pagine col Chrome di Jarvis (false = 'apri YouTube' usa il browser predefinito come nella Fase 1). input_control: predisposto, lascialo false.",
+    "browser_control": true,
+    "input_control": false
+  }
+}

@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.cache/
+# Dati personali di chi lo usa: storico comandi, impostazioni del pannello, note,
+# contatti Discord, promemoria, registro, profilo Chrome di prova. Restano sul PC.
+data/
+# Il collegamento contiene i percorsi di questo PC: lo ricrea setup.ps1
+Jarvis.lnk
+*.tmp
+*.log
+# Configurazione personale (nome, programmi tuoi): vedi config.local.example.json
+config.local.json

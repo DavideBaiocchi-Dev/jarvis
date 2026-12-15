@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Linux: veloce, e prova che i test non dipendono da Windows.
+    # Windows: il sistema vero di Jarvis (ctypes.windll, os.startfile...).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dipendenze per i test
+        # Non serve tutto requirements.txt (Whisper, CUDA...): i test usano solo questi
+        run: python -m pip install numpy "websockets>=13,<16" -r requirements-dev.txt
+      - name: Test
+        run: python -m unittest discover -s tests -v
+      - name: Ruff
+        run: ruff check .
+      - name: Mypy
+        run: mypy
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sintassi dell'estensione di Chrome
+        run: |
+          node --check chrome-extension/background.js
+          node --check chrome-extension/options.js
+          # Moduli ES dell'HUD: node li controlla solo con estensione .mjs
+          for f in jarvis/hud/static/*.js; do cp "$f" "/tmp/$(basename "$f" .js).mjs"; node --check "/tmp/$(basename "$f" .js).mjs"; done
+          node -e "JSON.parse(require('fs').readFileSync('chrome-extension/manifest.json','utf8'))"

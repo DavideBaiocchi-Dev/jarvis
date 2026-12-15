@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+  :root {
+    --bg: #050b11; --bg2: #08131c; --panel: rgba(9, 28, 40, .78); --line: rgba(70, 220, 255, .18);
+    --line-strong: rgba(70, 220, 255, .45); --text: #dff7ff; --dim: #7fa3b3; --cyan: #46dcff;
+    --cyan-dim: rgba(70, 220, 255, .14); --ok: #3ddc97; --bad: #ff6b6b; --amber: #ffb54a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; color: var(--text); font: 14px/1.45 "Segoe UI", "Bahnschrift", system-ui, sans-serif; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(70, 220, 255, .16), transparent 55%),
+      linear-gradient(rgba(70, 220, 255, .035) 1px, transparent 1px) 0 0 / 100% 28px,
+      linear-gradient(90deg, rgba(70, 220, 255, .035) 1px, transparent 1px) 0 0 / 28px 100%,
+      var(--bg);
+  }
+  main { max-width: 620px; margin: 0 auto; padding: 8px 16px 32px; }
+
+  /* --- testata con la sfera --- */
+  header { display: grid; justify-items: center; text-align: center; padding: 4px 0 10px; }
+  #orb { width: 190px; height: 190px; display: block; }
+  h1 { margin: -14px 0 0; font-size: 22px; font-weight: 300; letter-spacing: .6em; padding-left: .6em; color: var(--cyan);
+       text-shadow: 0 0 14px rgba(70, 220, 255, .55); }
+  #status { color: var(--dim); font-size: 12px; letter-spacing: .08em; margin-top: 4px; min-height: 18px; }
+  #status .live { color: var(--ok); }
+
+  /* --- sezioni --- */
+  section {
+    position: relative; background: linear-gradient(170deg, rgba(12, 40, 56, .7), var(--panel));
+    border: 1px solid var(--line); padding: 14px 16px; margin-bottom: 12px;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    animation: rise .5s cubic-bezier(.2, .9, .2, 1) both;
+  }
+  section::before { content: ""; position: absolute; left: 0; top: 0; width: 60px; height: 1px;
+                    background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  section:nth-of-type(2) { animation-delay: .04s; } section:nth-of-type(3) { animation-delay: .08s; }
+  section:nth-of-type(4) { animation-delay: .12s; } section:nth-of-type(5) { animation-delay: .16s; }
+  section:nth-of-type(n+6) { animation-delay: .2s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .3em; color: var(--cyan); margin: 0 0 10px; font-weight: 600; }
+  h2 small { letter-spacing: .05em; text-transform: none; color: var(--dim); font-weight: 400; margin-left: 6px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .label { min-width: 0; }
+  .label small { display: block; color: var(--dim); font-size: 12px; }
+
+  .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .big button, .voice, .pos button {
+    padding: 12px 8px; border: 1px solid var(--line); background: rgba(5, 18, 26, .7); color: var(--text);
+    font: inherit; font-weight: 600; cursor: pointer; transition: border-color .2s, background .2s, color .2s, box-shadow .2s;
+  }
+  .big button:hover, .voice:hover, .pos button:hover { border-color: var(--line-strong); }
+  .big button.on, .voice.on, .pos button.on { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan);
+                                               box-shadow: inset 0 0 14px rgba(70, 220, 255, .18); }
+  .big button.warn.on { background: rgba(255, 181, 74, .12); border-color: var(--amber); color: var(--amber); }
+
+  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .voice { text-align: left; font-weight: 400; padding: 9px 11px; }
+  .voice b { display: block; font-weight: 600; }
+  .voice span { color: var(--dim); font-size: 12px; }
+
+  .slider { padding: 8px 0; }
+  .slider .top { display: flex; justify-content: space-between; }
+  .slider output { color: var(--cyan); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  input[type=text] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); background: rgba(5, 18, 26, .8);
+                     color: var(--text); font: inherit; margin-top: 8px; }
+  input[type=text]:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan-dim); }
+  .btn { padding: 8px 14px; border: 1px solid var(--cyan); background: transparent; color: var(--cyan);
+         font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--cyan-dim); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .switch { position: relative; width: 44px; height: 22px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: rgba(127, 163, 179, .22); border: 1px solid var(--line); cursor: pointer; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: var(--dim); transition: .2s; }
+  .switch input:checked + span { background: var(--cyan-dim); border-color: var(--cyan); }
+  .switch input:checked + span::before { transform: translateX(22px); background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  .switch input:focus-visible + span { outline: 1px solid var(--cyan); }
+
+  .pos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 168px; flex: none; }
+  .pos button { padding: 0; height: 30px; font-size: 16px; font-weight: 400; }
+
+  .pill { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); color: var(--dim); }
+  .pill.ok { color: var(--ok); border-color: rgba(61, 220, 151, .4); }
+  .pill.bad { color: var(--bad); border-color: rgba(255, 107, 107, .4); }
+
+  .hints { margin: 0; padding-left: 18px; color: var(--dim); columns: 2; column-gap: 20px; font-size: 13px; }
+  .hints li { break-inside: avoid; margin-bottom: 3px; }
+  .hints b { color: var(--text); font-weight: 400; }
+
+  ul#recent { list-style: none; margin: 0; padding: 0; }
+  #recent li { display: grid; grid-template-columns: 44px 16px 1fr; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  #recent li:first-child { border-top: 0; }
+  #recent .t { color: var(--dim); font-variant-numeric: tabular-nums; }
+  #recent .r { grid-column: 3; color: var(--dim); }
+  #recent .empty { display: block; color: var(--dim); }
+  .ok-mark { color: var(--ok); } .bad-mark { color: var(--bad); }
+
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0;
+           background: rgba(9, 28, 40, .95); border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 16px;
+           transition: .25s; pointer-events: none; box-shadow: 0 0 20px rgba(70, 220, 255, .25); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 480px) {
+    .big { grid-template-columns: 1fr 1fr; }
+    .hints { columns: 1; }
+    .row.wrap { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { section { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <canvas id="orb" width="380" height="380" aria-hidden="true"></canvas>
+    <h1>JARVIS</h1>
+    <div id="status">collegamento…</div>
+  </header>
+
+  <section>
+    <div class="big">
+      <button id="pauseBtn" title="Jarvis smette di ascoltare finché non lo riattivi">⏸ Pausa</button>
+      <button id="muteBtn" class="warn" title="Jarvis esegue i comandi ma non parla">🔇 Muto</button>
+      <button id="gameBtn" class="warn" title="Finestra di ascolto più corta mentre giochi o sei in chiamata">🎮 Modalità gioco</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Voce</h2>
+    <div class="voices" id="voices"></div>
+    <div class="slider">
+      <div class="top"><span>Velocità</span><output id="rateOut"></output></div>
+      <input type="range" id="rate" min="-50" max="60" step="5">
+    </div>
+    <div class="slider">
+      <div class="top"><span>Tono</span><output id="pitchOut"></output></div>
+      <input type="range" id="pitch" min="-40" max="30" step="2">
+    </div>
+    <div class="slider">
+      <div class="top"><span>Volume della voce</span><output id="volumeOut"></output></div>
+      <input type="range" id="volume" min="0" max="100" step="5">
+    </div>
+    <div class="row">
+      <span class="label">Effetto assistente<small>timbro leggermente metallico, come da un casco</small></span>
+      <label class="switch"><input type="checkbox" id="effect"><span></span></label>
+    </div>
+    <div class="row">
+      <span class="label">Prova<small>fa sentire la voce con le impostazioni attuali</small></span>
+      <button class="btn" id="testBtn">▶ Prova voce</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Conversazione <small>dopo "Jarvis" continui a parlare senza ripeterlo</small></h2>
+    <div class="row">
+      <span class="label">Modalità conversazione<small>finisce con "basta", "grazie è tutto" o col silenzio</small></span>
+      <label class="switch"><input type="checkbox" id="convOn"><span></span></label>
+    </div>
+    <div class="slider">
+      <div class="top"><span>Ascolto dopo ogni risposta</span><output id="convWindowOut"></output></div>
+      <input type="range" id="convWindow" min="5" max="120" step="5">
+    </div>
+    <div class="slider">
+      <div class="top"><span>In modalità gioco / chiamata</span><output id="gameWindowOut"></output></div>
+      <input type="range" id="gameWindow" min="3" max="60" step="1">
+    </div>
+  </section>
+
+  <section>
+    <h2>Conferme <small>acceso = chiede "Confermo?", spento = lo fa e basta</small></h2>
+    <div id="confirms"></div>
+  </section>
+
+  <section>
+    <h2>Interfaccia 3D</h2>
+    <div class="row">
+      <span class="label">Sfera sullo schermo<small>compare quando dici "Jarvis", non prende i clic</small></span>
+      <label class="switch"><input type="checkbox" id="hudOn"><span></span></label>
+    </div>
+    <div class="row wrap">
+      <span class="label">Posizione<small id="posInfo"></small></span>
+      <div class="pos" id="pos"></div>
+    </div>
+    <div class="slider">
+      <div class="top"><span>Dimensione</span><output id="hudSizeOut"></output></div>
+      <input type="range" id="hudSize" min="160" max="700" step="20">
+    </div>
+    <div class="slider">
+      <div class="top"><span>Opacità</span><output id="hudOpacityOut"></output></div>
+      <input type="range" id="hudOpacity" min="0.2" max="1" step="0.05">
+    </div>
+    <div id="hudSwitches"></div>
+  </section>
+
+  <section>
+    <h2>Microfono</h2>
+    <div class="slider">
+      <div class="top"><span>Pausa che chiude la frase</span><output id="silenceOut"></output></div>
+      <input type="range" id="silence" min="0.3" max="1.5" step="0.1">
+    </div>
+    <div class="row">
+      <span class="label">Sensibilità<small id="thrInfo">soglia automatica</small></span>
+      <button class="btn" id="calBtn">Ricalibra</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tu</h2>
+    <label>Come ti chiamo<input type="text" id="address" placeholder="signore"></label>
+    <div style="height:10px"></div>
+    <label>I tuoi nomi (separati da virgola)<input type="text" id="names"></label>
+    <div style="height:10px"></div>
+    <label>La tua città (meteo)<input type="text" id="city" placeholder="es. Roma"></label>
+  </section>
+
+  <section>
+    <h2>Moduli</h2>
+    <div class="row">
+      <span class="label">Cervello AI<small id="aiInfo"></small></span>
+      <label class="switch"><input type="checkbox" id="ai"><span></span></label>
+    </div>
+    <div class="row">
+      <span class="label">Navigazione web<small id="extInfo"></small></span>
+      <label class="switch"><input type="checkbox" id="browser"><span></span></label>
+    </div>
+    <div class="row">
+      <span class="label">Avvia con Windows<small>come amministratore, dall'icona vicino all'orologio</small></span>
+      <label class="switch"><input type="checkbox" id="autostart"><span></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Si cambia anche a voce</h2>
+    <ul class="hints">
+      <li><b>"metti la voce William"</b></li>
+      <li><b>"parla più lento"</b> / più veloce</li>
+      <li><b>"spegni il cervello AI"</b></li>
+      <li><b>"togli la conferma per Discord"</b></li>
+      <li><b>"sposta la sfera in alto a destra"</b></li>
+      <li><b>"ingrandisci la sfera"</b></li>
+      <li><b>"nascondi i widget"</b> / le schede</li>
+      <li><b>"disattiva l'avvio animato"</b></li>
+      <li><b>"modalità gioco"</b> / togli la modalità gioco</li>
+      <li><b>"ascoltami per 60 secondi"</b></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ultimi comandi</h2>
+    <ul id="recent"><li class="empty">Nessun comando ancora.</li></ul>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { createSphere } from "/hud/sphere.js";
+
+const TOKEN = "__TOKEN__";
+const $ = (id) => document.getElementById(id);
+let state = null;
+let editing = false; // mentre trascini un cursore non si sovrascrive col valore vecchio
+
+// Sfera animata in alto, collegata allo stato vero di Jarvis
+let orb = null;
+try { orb = createSphere($("orb"), { fps: 30 }); orb.setState("listening"); } catch (e) { console.warn("Sfera non disponibile", e); }
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis-Token": TOKEN },
+    body: JSON.stringify(body),
+  };
+  const res = await fetch(path, opts);
+  // Jarvis riavviato: la chiave del pannello e cambiata, si ricarica la pagina per prendere quella nuova
+  if (res.status === 403) { location.reload(); throw new Error("ricarico"); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+  return res.json();
+}
+
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+const signed = (n, unit) => (n > 0 ? "+" : "") + n + unit;
+
+function switchRow(container, id, label, hint, checked, onChange) {
+  let row = container.querySelector(`[data-id="${id}"]`);
+  if (!row) {
+    row = document.createElement("div");
+    row.className = "row";
+    row.dataset.id = id;
+    row.innerHTML = `<span class="label"><span class="name"></span><small></small></span>
+      <label class="switch"><input type="checkbox"><span></span></label>`;
+    row.querySelector(".name").textContent = label;
+    row.querySelector("small").textContent = hint || "";
+    row.querySelector("input").addEventListener("change", (e) => onChange(e.target.checked));
+    container.appendChild(row);
+  }
+  row.querySelector("input").checked = checked;
+}
+
+const POSITIONS = [["top-left", "◤"], ["top", "▲"], ["top-right", "◥"], ["left", "◀"], ["center", "●"], ["right", "▶"],
+                   ["bottom-left", "◣"], ["bottom", "▼"], ["bottom-right", "◢"]];
+const POS_SAY = { "top-left": "in alto a sinistra", top: "in alto", "top-right": "in alto a destra", left: "a sinistra",
+                  center: "al centro", right: "a destra", "bottom-left": "in basso a sinistra", bottom: "in basso",
+                  "bottom-right": "in basso a destra" };
+for (const [pos, icon] of POSITIONS) {
+  const b = document.createElement("button");
+  b.dataset.pos = pos; b.textContent = icon; b.title = POS_SAY[pos]; b.setAttribute("aria-label", POS_SAY[pos]);
+  b.onclick = () => save({ hud: { position: pos } }, `Sfera ${POS_SAY[pos]}`);
+  $("pos").appendChild(b);
+}
+{ // sotto la griglia: tutto lo schermo
+  const b = document.createElement("button");
+  b.dataset.pos = "fullscreen"; b.textContent = "⛶"; b.title = "a schermo intero"; b.setAttribute("aria-label", "a schermo intero");
+  b.style.gridColumn = "1 / -1";
+  b.onclick = () => save({ hud: { position: "fullscreen" } }, "Sfera a schermo intero");
+  $("pos").appendChild(b);
+}
+
+const HUD_SWITCHES = [
+  ["widgets", "Widget", "CPU, GPU, RAM, ora e meteo intorno alla sfera"],
+  ["cards", "Schede olografiche", "meteo, mail, speed test, timer, notizie…"],
+  ["captions", "Scritte", "quello che dici e la risposta, sotto la sfera"],
+  ["boot_animation", "Avvio animato", "\"Sistemi online\" quando Jarvis si accende"],
+  ["hide_fullscreen", "Nascondi con app a schermo intero", "giochi e video: niente sfera sopra"],
+  ["idle_visible", "Sfera sempre visibile", "tenue anche quando non parli con Jarvis"],
+];
+
+function render(s) {
+  state = s;
+  const conv = s.conversation || {};
+  $("status").innerHTML = "";
+  const st = document.createElement("span");
+  st.textContent = s.paused ? "in pausa: non ascolta" : s.muted ? "in ascolto, muto" : conv.active ? "conversazione attiva" : "in ascolto";
+  if (conv.active) st.className = "live";
+  $("status").appendChild(st);
+  if (s.skills) $("status").append(` · ${s.skills.skills} abilità, ${s.skills.patterns} modi di dirle`);
+
+  $("pauseBtn").classList.toggle("on", s.paused);
+  $("pauseBtn").textContent = s.paused ? "▶ Riprendi" : "⏸ Pausa";
+  $("muteBtn").classList.toggle("on", s.muted);
+  $("muteBtn").textContent = s.muted ? "🔊 Riattiva voce" : "🔇 Muto";
+  $("gameBtn").classList.toggle("on", !!conv.game_mode);
+
+  $("voices").innerHTML = "";
+  for (const v of s.voices) {
+    const b = document.createElement("button");
+    b.className = "voice" + (v.id === s.voice ? " on" : "");
+    b.innerHTML = "<b></b><span></span>";
+    b.querySelector("b").textContent = v.name;
+    b.querySelector("span").textContent = v.desc;
+    b.onclick = () => save({ voice: v.id }, `Voce: ${v.name}`).then(() => api("/api/test_voice", {}));
+    $("voices").appendChild(b);
+  }
+
+  if (!editing) {
+    $("rate").value = s.rate; $("pitch").value = s.pitch; $("volume").value = s.volume;
+    $("silence").value = s.silence;
+    $("convWindow").value = conv.window ?? 30; $("gameWindow").value = conv.game_window ?? 10;
+    if (s.hud) { $("hudSize").value = s.hud.size; $("hudOpacity").value = s.hud.opacity; }
+    if (document.activeElement !== $("names")) $("names").value = s.names.join(", ");
+    if (document.activeElement !== $("city")) $("city").value = s.city || "";
+    if (document.activeElement !== $("address")) $("address").value = s.address || "";
+  }
+  $("rateOut").textContent = signed(+$("rate").value, "%");
+  $("pitchOut").textContent = signed(+$("pitch").value, " Hz");
+  $("volumeOut").textContent = $("volume").value + "%";
+  $("silenceOut").textContent = (+$("silence").value).toFixed(1) + " s";
+  $("convWindowOut").textContent = $("convWindow").value + " s";
+  $("gameWindowOut").textContent = $("gameWindow").value + " s";
+  $("hudSizeOut").textContent = $("hudSize").value + " px";
+  $("hudOpacityOut").textContent = Math.round(+$("hudOpacity").value * 100) + "%";
+  $("thrInfo").textContent = s.threshold ? `soglia ${s.threshold} (più alta = meno sensibile)` : "soglia automatica";
+  $("convOn").checked = conv.enabled !== false;
+
+  for (const c of s.confirmations || []) {
+    switchRow($("confirms"), c.key, c.label[0].toUpperCase() + c.label.slice(1), "", c.on,
+      (on) => save({ confirmations: { [c.key]: on } }, `${on ? "Conferma attiva" : "Niente conferma"}: ${c.label}`));
+  }
+
+  if (s.hud) {
+    $("hudOn").checked = s.hud.enabled;
+    $("posInfo").textContent = POS_SAY[s.hud.position] || "";
+    document.querySelectorAll("#pos button").forEach((b) => b.classList.toggle("on", b.dataset.pos === s.hud.position));
+    for (const [key, label, hint] of HUD_SWITCHES) {
+      switchRow($("hudSwitches"), key, label, hint, !!s.hud[key], (on) => save({ hud: { [key]: on } }, `${label}: ${on ? "sì" : "no"}`));
+    }
+  }
+
+  $("browser").checked = s.browser_enabled;
+  $("ai").checked = s.ai_enabled;
+  $("effect").checked = s.effect;
+  $("aiInfo").textContent = s.ai_enabled
+    ? `attivo (${s.ai_model}): capisce frasi libere. Usa circa 5 GB della scheda video, liberati dopo 15 minuti di silenzio`
+    : "spento: solo le frasi previste (più leggero per i giochi)";
+  $("extInfo").innerHTML = !s.browser_enabled ? "spenta"
+    : s.extension_connected ? '<span class="pill ok">estensione collegata</span>'
+    : '<span class="pill bad">estensione non collegata</span>';
+  $("autostart").checked = s.autostart;
+
+  const ul = $("recent");
+  ul.innerHTML = s.recent.length ? "" : '<li class="empty">Nessun comando ancora.</li>';
+  for (const c of s.recent) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="t"></span><span class="${c.ok ? "ok-mark" : "bad-mark"}">${c.ok ? "✓" : "✗"}</span>`
+      + `<span class="h"></span><span class="r"></span>`;
+    li.querySelector(".t").textContent = c.time;
+    li.querySelector(".h").textContent = c.heard;
+    li.querySelector(".r").textContent = c.reply;
+    ul.appendChild(li);
+  }
+}
+
+async function save(changes, msg) {
+  try { render(await api("/api/settings", changes)); if (msg) toast(msg); }
+  catch (e) { toast("Errore: " + e.message); }
+}
+
+// Cursori: il valore si vede mentre trascini, si salva quando lasci
+const SLIDERS = [
+  ["rate", (v) => ({ rate: v }), (v) => signed(v, "%"), true],
+  ["pitch", (v) => ({ pitch: v }), (v) => signed(v, " Hz"), true],
+  ["volume", (v) => ({ volume: v }), (v) => v + "%", true],
+  ["silence", (v) => ({ silence: v }), (v) => v.toFixed(1) + " s", false],
+  ["convWindow", (v) => ({ conversation_window: v }), (v) => v + " s", false],
+  ["gameWindow", (v) => ({ game_window: v }), (v) => v + " s", false],
+  ["hudSize", (v) => ({ hud: { size: v } }), (v) => v + " px", false],
+  ["hudOpacity", (v) => ({ hud: { opacity: v } }), (v) => Math.round(v * 100) + "%", false],
+];
+for (const [id, toChange, fmt, speak] of SLIDERS) {
+  const el = $(id);
+  el.addEventListener("input", () => { editing = true; $(id + "Out").textContent = fmt(+el.value); });
+  el.addEventListener("change", async () => {
+    await save(toChange(+el.value), "Salvato");
+    editing = false;
+    if (speak) api("/api/test_voice", {});
+  });
+}
+
+$("pauseBtn").onclick = async () => render(await api("/api/pause", { paused: !state.paused }));
+$("muteBtn").onclick = () => save({ muted: !state.muted }, state.muted ? "Voce riattivata" : "Muto");
+$("gameBtn").onclick = () => {
+  const on = !(state.conversation && state.conversation.game_mode);
+  save({ game_mode: on }, on ? "Modalità gioco attiva" : "Modalità gioco spenta");
+};
+$("testBtn").onclick = () => api("/api/test_voice", {});
+$("names").addEventListener("change", () => save({ names: $("names").value }, "Nome salvato"));
+$("city").addEventListener("change", () => save({ city: $("city").value }, "Città salvata"));
+$("address").addEventListener("change", () => save({ address: $("address").value }, "Salvato"));
+$("browser").onchange = () => save({ browser_enabled: $("browser").checked });
+$("convOn").onchange = () => save({ conversation_enabled: $("convOn").checked },
+  $("convOn").checked ? "Conversazione attiva" : "Conversazione spenta");
+$("hudOn").onchange = () => save({ hud: { enabled: $("hudOn").checked } },
+  $("hudOn").checked ? "Interfaccia accesa" : "Interfaccia spenta");
+$("effect").onchange = () => save({ effect: $("effect").checked }, $("effect").checked ? "Effetto attivo" : "Effetto spento")
+  .then(() => api("/api/test_voice", {}));
+$("ai").onchange = () => save({ ai_enabled: $("ai").checked }, $("ai").checked ? "Cervello AI acceso" : "Cervello AI spento");
+$("autostart").onchange = async () => {
+  toast("Un attimo…");
+  try { render(await api("/api/autostart", { enabled: $("autostart").checked })); toast("Fatto"); }
+  catch (e) { toast("Errore: " + e.message); }
+};
+$("calBtn").onclick = async () => {
+  $("calBtn").disabled = true; $("calBtn").textContent = "Silenzio…";
+  try { render(await api("/api/recalibrate", {})); toast("Microfono ricalibrato"); }
+  finally { $("calBtn").disabled = false; $("calBtn").textContent = "Ricalibra"; }
+};
+
+async function refresh() {
+  try { if (!editing) render(await api("/api/state")); }
+  catch { $("status").textContent = "Jarvis non risponde (è acceso?)"; }
+}
+refresh();
+setInterval(refresh, 5000);
+
+// Eventi in tempo reale: la sfera segue Jarvis, e le impostazioni cambiate a voce compaiono subito
+function connect() {
+  const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
+  es.onmessage = (e) => {
+    let msg; try { msg = JSON.parse(e.data); } catch { return; }
+    const d = msg.data || {};
+    if (msg.event === "state" && orb) {
+      const map = { wake: "wake", listening: "listening", thinking: "thinking", speaking: "speaking", idle: "listening", conversation_end: "listening" };
+      if (map[d.state]) orb.setState(map[d.state]);
+    }
+    if (msg.event === "speech" && orb) orb.setSpeech(d.levels, d.fps);
+    if (msg.event === "settings" || msg.event === "conversation") refresh();
+  };
+  es.onerror = () => { es.close(); setTimeout(connect, 4000); };
+}
+connect();
+</script>
+</body>
+</html>

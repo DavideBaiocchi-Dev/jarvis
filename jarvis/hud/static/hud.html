@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Jarvis HUD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="hud.css">
+</head>
+<body>
+  <div id="hud" class="hidden">
+    <div id="top">
+      <div id="clock" class="widget"><span class="time">--:--</span><span class="date"></span></div>
+      <div id="weather" class="widget"><span class="temp">--°</span><span class="desc"></span></div>
+    </div>
+
+    <div id="stage">
+      <canvas id="sphere"></canvas>
+      <div class="gauges left">
+        <div class="gauge widget" data-key="cpu"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"/><circle class="value" cx="50" cy="50" r="42"/></svg><b>--</b><i>CPU</i></div>
+        <div class="gauge widget" data-key="gpu"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"/><circle class="value" cx="50" cy="50" r="42"/></svg><b>--</b><i>GPU</i></div>
+      </div>
+      <div class="gauges right">
+        <div class="gauge widget" data-key="ram"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"/><circle class="value" cx="50" cy="50" r="42"/></svg><b>--</b><i>RAM</i></div>
+        <div class="gauge widget" data-key="temp"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"/><circle class="value" cx="50" cy="50" r="42"/></svg><b>--</b><i>GPU °C</i></div>
+      </div>
+      <div id="boot-text"></div>
+    </div>
+
+    <div id="captions">
+      <div class="line you"></div>
+      <div class="line jarvis"></div>
+    </div>
+    <div id="cards"></div>
+  </div>
+  <script type="module" src="hud.js"></script>
+</body>
+</html>

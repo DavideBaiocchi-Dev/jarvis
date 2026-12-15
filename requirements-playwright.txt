@@ -1,0 +1,4 @@
+# Solo se usi browser.mode = "playwright" (Chrome separato con il profilo di Jarvis).
+# Con l'estensione di Chrome (consigliato) non serve.
+-r requirements.txt
+playwright>=1.48,<2

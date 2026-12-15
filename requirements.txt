@@ -1,0 +1,48 @@
+# Dipendenze di Jarvis. Versioni minime e massime (la prossima versione "grande" potrebbe rompere qualcosa).
+# Per installare versioni ESATTE e sempre uguali usa requirements.lock (lo fa setup.ps1):
+#   pip install -r requirements.lock
+# Per rigenerare il lock dopo aver cambiato questo file:
+#   uv pip compile requirements.txt --python-version 3.12 --python-platform windows -o requirements.lock
+
+# Trascrizione vocale locale (Whisper ottimizzato con CTranslate2)
+faster-whisper>=1.1.0,<2
+# Microfono
+sounddevice>=0.5.0,<1
+numpy>=1.26,<3
+# Sintesi vocale: voci neurali Microsoft (online, gratis) + voci di Windows come riserva locale
+edge-tts>=7.0,<8
+pyttsx3>=2.98,<3
+# Decodifica dell'mp3 di edge-tts (arriva gia con faster-whisper, qui per chiarezza)
+av>=12
+
+# Icona nella barra delle icone (Jarvis in background)
+pystray>=0.19,<1
+Pillow>=10,<13
+
+# Info sul PC (RAM, CPU, disco) e "la finestra davanti e Chrome?"
+psutil>=5.9,<8
+# Automazione dell'interfaccia di Windows (leggere i campi delle app)
+comtypes>=1.4; sys_platform == "win32"
+# Volume generale e delle singole app (mixer di Windows)
+pycaw>=20240316; sys_platform == "win32"
+
+# --- GPU NVIDIA (CUDA 12): librerie usate da faster-whisper sulla scheda video ---
+# Se non hai una GPU NVIDIA puoi toglierle: Jarvis passa da solo alla CPU.
+nvidia-cublas-cu12; sys_platform == "win32"
+nvidia-cudnn-cu12>=9,<10; sys_platform == "win32"
+
+# Interfaccia 3D (HUD): finestra trasparente con il motore Edge WebView2 di Windows
+pywebview>=5.3,<7; sys_platform == "win32"
+
+# Gmail (API ufficiali con OAuth): credenziali e token restano in data/
+google-api-python-client>=2.100,<3
+google-auth-oauthlib>=1.2,<2
+
+# Navigazione web: ponte locale verso l'estensione di Chrome
+websockets>=13,<16
+
+# Modalita browser.mode = "playwright" (Chrome separato, senza estensione): requirements-playwright.txt
+
+# --- Fasi successive (predisposte, NON servono ora) ---
+# pyautogui>=0.9.54       # controllo mouse e tastiera
+# anthropic>=0.40         # interprete AI con la chiave dell'utente

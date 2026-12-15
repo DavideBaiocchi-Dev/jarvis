@@ -1,0 +1,16 @@
+{
+  "_info": "Copia questo file come config.local.json e modificalo: resta sul tuo PC (e in .gitignore) e vince su config.json. Basta scrivere solo le chiavi che vuoi cambiare: le sezioni si uniscono a quelle di config.json, le liste invece si sostituiscono.",
+
+  "chat": {
+    "user_name": ["Mario"]
+  },
+
+  "programs": {
+    "obs": {
+      "aliases": ["obs", "obs studio"],
+      "say": "OBS",
+      "path": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe",
+      "process": ["obs64.exe"]
+    }
+  }
+}

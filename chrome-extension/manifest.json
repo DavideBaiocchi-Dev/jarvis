@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Jarvis",
+  "version": "1.4.0",
+  "description": "Collega l'assistente vocale Jarvis al tuo Chrome: apre, cerca, clicca e legge nelle tue schede. Parla solo con Jarvis sul tuo PC (127.0.0.1).",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmM/TI64ws+8b3rKllroLH3hKuN1gHF9GsHnVqOAzyg+H4fDj27ZhW3RFPMJKdnRJEAFQ41th8/0g+XPy3PYNwBMWvE1MDHLM3QNzALz+yb7f/n946qVaH0jLUFnPOK1Mfk1xbjgasB3pIhHpvo6jm60PNRMtby0NDDDkyO5ach25mY/hfyXN81LnCgFaFXLysxrN3p50/kv8ic7V9QsuAstA0Fg58YOV8HB0maJzIs0g+VSdzfOdDm0NwIxXWJz0bLH4F17wyazh4LqAph92hiIVYjOljlYZOHSd82ewrBJ5QZJeI2b4jy0wuGG7Vjx9j95Jt32aq+D81MfUuuxU8QIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "scripting",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "Jarvis",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  }
+}

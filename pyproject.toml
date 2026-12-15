@@ -1,0 +1,23 @@
+# Configurazione degli strumenti di controllo del codice (pip install -r requirements-dev.txt).
+# Jarvis non si installa come pacchetto: si avvia con main.py o jarvis_tray.pyw.
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+extend-include = ["*.pyw"]
+
+[tool.ruff.lint]
+# E/W stile, F errori veri (nomi inesistenti, import inutili), B trappole comuni,
+# BLE "except Exception" senza motivo (dove serve si spiega con # noqa: BLE001 - motivo)
+select = ["E", "W", "F", "B", "BLE"]
+# Le righe lunghe sono quasi tutte frasi in italiano e prompt dell'AI: spezzarle peggiora la lettura
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["jarvis", "main.py", "tests"]
+ignore_missing_imports = true  # pacchetti senza tipi (pystray, pyttsx3, sounddevice...)
+check_untyped_defs = false
+warn_unused_ignores = true
+# Le chiamate alle DLL di Windows (ctypes.windll) esistono solo su Windows
+platform = "win32"

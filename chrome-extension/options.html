@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Jarvis — opzioni</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 16px; min-width: 320px; color: #222; }
+    label { display: block; margin-bottom: 6px; }
+    input { width: 100px; padding: 4px; }
+    button { margin-left: 8px; padding: 4px 12px; }
+    p { color: #666; }
+    #status { color: #2a7; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <label for="port">Porta di Jarvis (config.json &rarr; browser.bridge_port)</label>
+  <input id="port" type="number" min="1024" max="65535">
+  <button id="save">Salva</button><span id="status"></span>
+  <p>Deve essere uguale a quella in config.json. Il valore normale è 47115.</p>
+  <script src="options.js"></script>
+</body>
+</html>
